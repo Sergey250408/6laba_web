@@ -1,0 +1,1520 @@
+openapi: 3.0.3
+info:
+  title: Volunteer Movement API
+  version: 1.0.0
+  description: 'REST API для волонтерского движения: волонтеры, мероприятия, регистрации,
+    объявления.'
+paths:
+  /api/announcements/:
+    get:
+      operationId: announcements_list
+      summary: Список объявлений
+      parameters:
+      - in: query
+        name: author
+        schema:
+          type: integer
+      - in: query
+        name: event
+        schema:
+          type: integer
+      - in: query
+        name: is_urgent
+        schema:
+          type: boolean
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - announcements
+      security:
+      - jwtAuth: []
+      - BearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAnnouncementList'
+          description: ''
+    post:
+      operationId: announcements_create
+      summary: Создать объявление
+      tags:
+      - announcements
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Announcement'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Announcement'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Announcement'
+        required: true
+      security:
+      - jwtAuth: []
+      - BearerAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Announcement'
+          description: ''
+  /api/announcements/{id}/:
+    get:
+      operationId: announcements_retrieve
+      summary: Получить объявление
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Объявление.
+        required: true
+      tags:
+      - announcements
+      security:
+      - jwtAuth: []
+      - BearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Announcement'
+          description: ''
+    put:
+      operationId: announcements_update
+      summary: Полностью обновить объявление
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Объявление.
+        required: true
+      tags:
+      - announcements
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Announcement'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Announcement'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Announcement'
+        required: true
+      security:
+      - jwtAuth: []
+      - BearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Announcement'
+          description: ''
+    patch:
+      operationId: announcements_partial_update
+      summary: Частично обновить объявление
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Объявление.
+        required: true
+      tags:
+      - announcements
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAnnouncement'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedAnnouncement'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedAnnouncement'
+      security:
+      - jwtAuth: []
+      - BearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Announcement'
+          description: ''
+    delete:
+      operationId: announcements_destroy
+      summary: Удалить объявление
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Объявление.
+        required: true
+      tags:
+      - announcements
+      security:
+      - jwtAuth: []
+      - BearerAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/auth/me/:
+    get:
+      operationId: auth_me_retrieve
+      summary: Данные текущего пользователя
+      tags:
+      - auth
+      security:
+      - jwtAuth: []
+      - BearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserBrief'
+          description: ''
+  /api/auth/register/:
+    post:
+      operationId: auth_register_create
+      summary: Регистрация нового волонтера
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Register'
+            examples:
+              ПримерРегистрации:
+                value:
+                  username: volunteer1
+                  first_name: Иван
+                  last_name: Петров
+                  email: ivan@example.com
+                  password: StrongPass123!
+                  password_confirm: StrongPass123!
+                  phone: '+79991234567'
+                  city: Москва
+                  preferred_role: helper
+                  motivation: Хочу помогать на городских мероприятиях
+                summary: Пример регистрации
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Register'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Register'
+        required: true
+      security:
+      - jwtAuth: []
+      - BearerAuth: []
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserBrief'
+          description: Пользователь создан
+  /api/auth/token/:
+    post:
+      operationId: auth_token_create
+      description: |-
+        Takes a set of user credentials and returns an access and refresh JSON web
+        token pair to prove the authentication of those credentials.
+      summary: Получить JWT access и refresh токены
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenObtainPair'
+            examples:
+              ПолучениеТокена:
+                value:
+                  username: organizer
+                  password: Organizer123!
+                summary: Получение токена
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TokenObtainPair'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TokenObtainPair'
+        required: true
+      security:
+      - BearerAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenObtainPair'
+          description: ''
+  /api/auth/token/refresh/:
+    post:
+      operationId: auth_token_refresh_create
+      description: |-
+        Takes a refresh type JSON web token and returns an access type JSON web
+        token if the refresh token is valid.
+      summary: Обновить access токен по refresh токену
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenRefresh'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TokenRefresh'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TokenRefresh'
+        required: true
+      security:
+      - BearerAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenRefresh'
+          description: ''
+  /api/events/:
+    get:
+      operationId: events_list
+      summary: Список мероприятий
+      parameters:
+      - in: query
+        name: city
+        schema:
+          type: string
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - in: query
+        name: organizer
+        schema:
+          type: integer
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - closed
+          - done
+          - open
+          - planned
+        description: |-
+          * `planned` - Запланировано
+          * `open` - Идет набор
+          * `closed` - Набор закрыт
+          * `done` - Завершено
+      tags:
+      - events
+      security:
+      - jwtAuth: []
+      - BearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedEventList'
+          description: ''
+    post:
+      operationId: events_create
+      summary: Создать мероприятие
+      tags:
+      - events
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Event'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Event'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Event'
+        required: true
+      security:
+      - jwtAuth: []
+      - BearerAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Event'
+          description: ''
+  /api/events/{id}/:
+    get:
+      operationId: events_retrieve
+      summary: Получить мероприятие
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Мероприятие.
+        required: true
+      tags:
+      - events
+      security:
+      - jwtAuth: []
+      - BearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Event'
+          description: ''
+    put:
+      operationId: events_update
+      summary: Полностью обновить мероприятие
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Мероприятие.
+        required: true
+      tags:
+      - events
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Event'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Event'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Event'
+        required: true
+      security:
+      - jwtAuth: []
+      - BearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Event'
+          description: ''
+    patch:
+      operationId: events_partial_update
+      summary: Частично обновить мероприятие
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Мероприятие.
+        required: true
+      tags:
+      - events
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedEvent'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedEvent'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedEvent'
+      security:
+      - jwtAuth: []
+      - BearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Event'
+          description: ''
+    delete:
+      operationId: events_destroy
+      summary: Удалить мероприятие
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Мероприятие.
+        required: true
+      tags:
+      - events
+      security:
+      - jwtAuth: []
+      - BearerAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/participations/:
+    get:
+      operationId: participations_list
+      summary: Список заявок на участие
+      parameters:
+      - in: query
+        name: event
+        schema:
+          type: integer
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - approved
+          - attended
+          - pending
+          - rejected
+        description: |-
+          * `pending` - На рассмотрении
+          * `approved` - Подтверждено
+          * `rejected` - Отклонено
+          * `attended` - Присутствовал
+      - in: query
+        name: volunteer
+        schema:
+          type: integer
+      tags:
+      - participations
+      security:
+      - jwtAuth: []
+      - BearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedParticipationList'
+          description: ''
+    post:
+      operationId: participations_create
+      summary: Создать заявку на участие
+      tags:
+      - participations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Participation'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Participation'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Participation'
+        required: true
+      security:
+      - jwtAuth: []
+      - BearerAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Participation'
+          description: ''
+  /api/participations/{id}/:
+    get:
+      operationId: participations_retrieve
+      summary: Получить заявку на участие
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Заявка на участие.
+        required: true
+      tags:
+      - participations
+      security:
+      - jwtAuth: []
+      - BearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Participation'
+          description: ''
+    put:
+      operationId: participations_update
+      summary: Полностью обновить заявку
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Заявка на участие.
+        required: true
+      tags:
+      - participations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Participation'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Participation'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Participation'
+        required: true
+      security:
+      - jwtAuth: []
+      - BearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Participation'
+          description: ''
+    patch:
+      operationId: participations_partial_update
+      summary: Частично обновить заявку
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Заявка на участие.
+        required: true
+      tags:
+      - participations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedParticipation'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedParticipation'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedParticipation'
+      security:
+      - jwtAuth: []
+      - BearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Participation'
+          description: ''
+    delete:
+      operationId: participations_destroy
+      summary: Удалить заявку
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Заявка на участие.
+        required: true
+      tags:
+      - participations
+      security:
+      - jwtAuth: []
+      - BearerAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/volunteers/:
+    get:
+      operationId: volunteers_list
+      summary: Список профилей волонтеров
+      parameters:
+      - in: query
+        name: city
+        schema:
+          type: string
+      - in: query
+        name: is_verified
+        schema:
+          type: boolean
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: preferred_role
+        schema:
+          type: string
+          enum:
+          - coordinator
+          - helper
+          - logistics
+          - media
+          - medic
+        description: |-
+          * `coordinator` - Координатор
+          * `helper` - Помощник
+          * `medic` - Медик
+          * `logistics` - Логистика
+          * `media` - Медиа
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - volunteers
+      security:
+      - jwtAuth: []
+      - BearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedVolunteerProfileList'
+          description: ''
+    post:
+      operationId: volunteers_create
+      summary: Создать профиль волонтера
+      tags:
+      - volunteers
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VolunteerProfile'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/VolunteerProfile'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/VolunteerProfile'
+        required: true
+      security:
+      - jwtAuth: []
+      - BearerAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VolunteerProfile'
+          description: ''
+  /api/volunteers/{id}/:
+    get:
+      operationId: volunteers_retrieve
+      summary: Получить профиль волонтера
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Профиль волонтера.
+        required: true
+      tags:
+      - volunteers
+      security:
+      - jwtAuth: []
+      - BearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VolunteerProfile'
+          description: ''
+    put:
+      operationId: volunteers_update
+      summary: Полностью обновить профиль волонтера
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Профиль волонтера.
+        required: true
+      tags:
+      - volunteers
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VolunteerProfile'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/VolunteerProfile'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/VolunteerProfile'
+        required: true
+      security:
+      - jwtAuth: []
+      - BearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VolunteerProfile'
+          description: ''
+    patch:
+      operationId: volunteers_partial_update
+      summary: Частично обновить профиль волонтера
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Профиль волонтера.
+        required: true
+      tags:
+      - volunteers
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedVolunteerProfile'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedVolunteerProfile'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedVolunteerProfile'
+      security:
+      - jwtAuth: []
+      - BearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VolunteerProfile'
+          description: ''
+    delete:
+      operationId: volunteers_destroy
+      summary: Удалить профиль волонтера
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Профиль волонтера.
+        required: true
+      tags:
+      - volunteers
+      security:
+      - jwtAuth: []
+      - BearerAuth: []
+      responses:
+        '204':
+          description: No response body
+components:
+  schemas:
+    Announcement:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        author:
+          allOf:
+          - $ref: '#/components/schemas/UserBrief'
+          readOnly: true
+        author_id:
+          type: integer
+          writeOnly: true
+        event:
+          allOf:
+          - $ref: '#/components/schemas/Event'
+          readOnly: true
+        event_id:
+          type: integer
+          writeOnly: true
+        title:
+          type: string
+          maxLength: 200
+        content:
+          type: string
+        is_urgent:
+          type: boolean
+        published_at:
+          type: string
+          format: date-time
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - author
+      - author_id
+      - content
+      - created_at
+      - event
+      - event_id
+      - id
+      - published_at
+      - title
+      - updated_at
+    Event:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        organizer:
+          allOf:
+          - $ref: '#/components/schemas/UserBrief'
+          readOnly: true
+        organizer_id:
+          type: integer
+          writeOnly: true
+        title:
+          type: string
+          maxLength: 200
+        description:
+          type: string
+        city:
+          type: string
+          maxLength: 120
+        address:
+          type: string
+          maxLength: 255
+        date:
+          type: string
+          format: date-time
+        volunteer_limit:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        status:
+          $ref: '#/components/schemas/EventStatusEnum'
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        approved_volunteers:
+          type: integer
+          readOnly: true
+      required:
+      - address
+      - approved_volunteers
+      - city
+      - created_at
+      - date
+      - description
+      - id
+      - organizer
+      - organizer_id
+      - title
+      - updated_at
+    EventStatusEnum:
+      enum:
+      - planned
+      - open
+      - closed
+      - done
+      type: string
+      description: |-
+        * `planned` - Запланировано
+        * `open` - Идет набор
+        * `closed` - Набор закрыт
+        * `done` - Завершено
+    PaginatedAnnouncementList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Announcement'
+    PaginatedEventList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Event'
+    PaginatedParticipationList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Participation'
+    PaginatedVolunteerProfileList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/VolunteerProfile'
+    Participation:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        volunteer:
+          allOf:
+          - $ref: '#/components/schemas/VolunteerProfile'
+          readOnly: true
+        volunteer_id:
+          type: integer
+          writeOnly: true
+        event:
+          allOf:
+          - $ref: '#/components/schemas/Event'
+          readOnly: true
+        event_id:
+          type: integer
+          writeOnly: true
+        status:
+          $ref: '#/components/schemas/ParticipationStatusEnum'
+        notes:
+          type: string
+        applied_at:
+          type: string
+          format: date-time
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - applied_at
+      - created_at
+      - event
+      - event_id
+      - id
+      - updated_at
+      - volunteer
+      - volunteer_id
+    ParticipationStatusEnum:
+      enum:
+      - pending
+      - approved
+      - rejected
+      - attended
+      type: string
+      description: |-
+        * `pending` - На рассмотрении
+        * `approved` - Подтверждено
+        * `rejected` - Отклонено
+        * `attended` - Присутствовал
+    PatchedAnnouncement:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        author:
+          allOf:
+          - $ref: '#/components/schemas/UserBrief'
+          readOnly: true
+        author_id:
+          type: integer
+          writeOnly: true
+        event:
+          allOf:
+          - $ref: '#/components/schemas/Event'
+          readOnly: true
+        event_id:
+          type: integer
+          writeOnly: true
+        title:
+          type: string
+          maxLength: 200
+        content:
+          type: string
+        is_urgent:
+          type: boolean
+        published_at:
+          type: string
+          format: date-time
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+    PatchedEvent:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        organizer:
+          allOf:
+          - $ref: '#/components/schemas/UserBrief'
+          readOnly: true
+        organizer_id:
+          type: integer
+          writeOnly: true
+        title:
+          type: string
+          maxLength: 200
+        description:
+          type: string
+        city:
+          type: string
+          maxLength: 120
+        address:
+          type: string
+          maxLength: 255
+        date:
+          type: string
+          format: date-time
+        volunteer_limit:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        status:
+          $ref: '#/components/schemas/EventStatusEnum'
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        approved_volunteers:
+          type: integer
+          readOnly: true
+    PatchedParticipation:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        volunteer:
+          allOf:
+          - $ref: '#/components/schemas/VolunteerProfile'
+          readOnly: true
+        volunteer_id:
+          type: integer
+          writeOnly: true
+        event:
+          allOf:
+          - $ref: '#/components/schemas/Event'
+          readOnly: true
+        event_id:
+          type: integer
+          writeOnly: true
+        status:
+          $ref: '#/components/schemas/ParticipationStatusEnum'
+        notes:
+          type: string
+        applied_at:
+          type: string
+          format: date-time
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+    PatchedVolunteerProfile:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        user:
+          allOf:
+          - $ref: '#/components/schemas/UserBrief'
+          readOnly: true
+        user_id:
+          type: integer
+          writeOnly: true
+        phone:
+          type: string
+          maxLength: 30
+        city:
+          type: string
+          maxLength: 120
+        preferred_role:
+          $ref: '#/components/schemas/PreferredRoleEnum'
+        motivation:
+          type: string
+        is_verified:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+    PreferredRoleEnum:
+      enum:
+      - coordinator
+      - helper
+      - medic
+      - logistics
+      - media
+      type: string
+      description: |-
+        * `coordinator` - Координатор
+        * `helper` - Помощник
+        * `medic` - Медик
+        * `logistics` - Логистика
+        * `media` - Медиа
+    Register:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        username:
+          type: string
+          title: Имя пользователя
+          description: Обязательное поле. Не более 150 символов. Только буквы, цифры
+            и символы @/./+/-/_.
+          pattern: ^[\w.@+-]+$
+          maxLength: 150
+        first_name:
+          type: string
+          title: Имя
+          maxLength: 150
+        last_name:
+          type: string
+          title: Фамилия
+          maxLength: 150
+        email:
+          type: string
+          format: email
+          title: Адрес электронной почты
+          maxLength: 254
+        password:
+          type: string
+          writeOnly: true
+        password_confirm:
+          type: string
+          writeOnly: true
+        phone:
+          type: string
+          writeOnly: true
+        city:
+          type: string
+          writeOnly: true
+        preferred_role:
+          allOf:
+          - $ref: '#/components/schemas/PreferredRoleEnum'
+          writeOnly: true
+        motivation:
+          type: string
+          writeOnly: true
+      required:
+      - city
+      - id
+      - password
+      - password_confirm
+      - phone
+      - preferred_role
+      - username
+    TokenObtainPair:
+      type: object
+      properties:
+        username:
+          type: string
+          writeOnly: true
+        password:
+          type: string
+          writeOnly: true
+        access:
+          type: string
+          readOnly: true
+        refresh:
+          type: string
+          readOnly: true
+      required:
+      - access
+      - password
+      - refresh
+      - username
+    TokenRefresh:
+      type: object
+      properties:
+        access:
+          type: string
+          readOnly: true
+        refresh:
+          type: string
+          writeOnly: true
+      required:
+      - access
+      - refresh
+    UserBrief:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        username:
+          type: string
+          title: Имя пользователя
+          description: Обязательное поле. Не более 150 символов. Только буквы, цифры
+            и символы @/./+/-/_.
+          pattern: ^[\w.@+-]+$
+          maxLength: 150
+        first_name:
+          type: string
+          title: Имя
+          maxLength: 150
+        last_name:
+          type: string
+          title: Фамилия
+          maxLength: 150
+        email:
+          type: string
+          format: email
+          title: Адрес электронной почты
+          maxLength: 254
+      required:
+      - id
+      - username
+    VolunteerProfile:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        user:
+          allOf:
+          - $ref: '#/components/schemas/UserBrief'
+          readOnly: true
+        user_id:
+          type: integer
+          writeOnly: true
+        phone:
+          type: string
+          maxLength: 30
+        city:
+          type: string
+          maxLength: 120
+        preferred_role:
+          $ref: '#/components/schemas/PreferredRoleEnum'
+        motivation:
+          type: string
+        is_verified:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - city
+      - created_at
+      - id
+      - phone
+      - preferred_role
+      - updated_at
+      - user
+      - user_id
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+    jwtAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

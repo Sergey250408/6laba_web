@@ -1,0 +1,29 @@
+### Регистрация
+POST http://127.0.0.1:8000/api/auth/register/
+Content-Type: application/json
+
+{
+  "username": "frontend_user",
+  "first_name": "Мария",
+  "last_name": "Иванова",
+  "email": "frontend@example.com",
+  "password": "StrongPass123!",
+  "password_confirm": "StrongPass123!",
+  "phone": "+79991112233",
+  "city": "Санкт-Петербург",
+  "preferred_role": "media",
+  "motivation": "Хочу помогать с освещением мероприятий"
+}
+
+### Получение JWT токена
+POST http://127.0.0.1:8000/api/auth/token/
+Content-Type: application/json
+
+{
+  "username": "organizer",
+  "password": "Organizer123!"
+}
+
+### Список мероприятий
+GET http://127.0.0.1:8000/api/events/
+Authorization: Bearer {{token}}
